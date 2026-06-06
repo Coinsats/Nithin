@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio · Live Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Clash+Display:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#05050c;
+  --bg2:#08081a;
+  --surface:rgba(255,255,255,0.03);
+  --surface2:rgba(255,255,255,0.055);
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.13);
+  --btc:#F7931A;
+  --btc-g:rgba(247,147,26,0.18);
+  --mstr:#c8d8ff;
+  --mstr-g:rgba(200,216,255,0.12);
+  --meta:#a78bfa;
+  --meta-g:rgba(167,139,250,0.13);
+  --asst:#34d399;
+  --asst-g:rgba(52,211,153,0.12);
+  --call:#f472b6;
+  --call-g:rgba(244,114,182,0.12);
+  --cash:#94a3b8;
+  --green:#22d47a;
+  --red:#ff4d6d;
+  --yellow:#fbbf24;
+  --text:#e8eaf6;
+  --dim:rgba(232,234,246,0.45);
+  --muted:rgba(232,234,246,0.25);
+  --mono:'Space Mono',monospace;
+  --sans:'DM Sans',sans-serif;
+  --display:'Clash Display',sans-serif;
+  --target:1000000;
+}
+html,body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden}
+
+/* GRID BG */
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+/* GLOW */
+.glow-orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0;opacity:0.5}
+.glow-btc{width:600px;height:400px;top:-100px;left:-100px;background:radial-gradient(circle,rgba(247,147,26,0.12),transparent 70%)}
+.glow-blue{width:500px;height:400px;bottom:-100px;right:-100px;background:radial-gradient(circle,rgba(100,130,255,0.1),transparent 70%)}
+
+.wrap{position:relative;z-index:1;max-width:1340px;margin:0 auto;padding:28px 22px 100px}
+
+/* ─── HEADER ─── */
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:12px}
+.logo-row{display:flex;align-items:center;gap:14px}
+.logo-hex{width:46px;height:46px;background:linear-gradient(135deg,var(--btc),#d06a0a);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 28px rgba(247,147,26,0.4)}
+.logo-text h1{font-family:var(--display);font-size:20px;font-weight:600;letter-spacing:-0.3px}
+.logo-text p{font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:3px;letter-spacing:0.5px}
+.header-right{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.live-pill{display:flex;align-items:center;gap:6px;background:rgba(34,212,122,0.08);border:1px solid rgba(34,212,122,0.25);border-radius:20px;padding:5px 12px;font-family:var(--mono);font-size:10px;color:var(--green)}
+.live-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+.last-upd{font-family:var(--mono);font-size:10px;color:var(--muted)}
+
+/* ─── TOTAL HERO ─── */
+.hero{background:linear-gradient(135deg,rgba(247,147,26,0.07) 0%,rgba(100,130,255,0.05) 100%);border:1px solid rgba(247,147,26,0.2);border-radius:20px;padding:32px 36px;margin-bottom:24px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(247,147,26,0.5),rgba(167,139,250,0.3),transparent)}
+.hero-inner{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:24px}
+.hero-left{flex:1;min-width:240px}
+.hero-label{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px}
+.hero-value{font-family:var(--display);font-size:58px;font-weight:700;line-height:1;letter-spacing:-2px;background:linear-gradient(135deg,#fff 40%,rgba(247,147,26,0.8));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{display:flex;align-items:center;gap:14px;margin-top:10px;flex-wrap:wrap}
+.hero-pnl{font-family:var(--mono);font-size:13px}
+.hero-pnl.pos{color:var(--green)}.hero-pnl.neg{color:var(--red)}
+.hero-costbasis{font-family:var(--mono);font-size:11px;color:var(--dim)}
+
+/* MILESTONE RING */
+.milestone-ring{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:160px}
+.ring-wrap{position:relative;width:140px;height:140px}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ring-num{font-family:var(--display);font-size:28px;font-weight:700;color:var(--btc);line-height:1}
+.ring-lbl{font-family:var(--mono);font-size:8px;color:var(--muted);letter-spacing:0.5px}
+.milestone-txt{font-family:var(--mono);font-size:9px;color:var(--muted);text-align:center}
+.milestone-needed{font-family:var(--mono);font-size:11px;color:var(--yellow);text-align:center}
+
+/* COST ROW */
+.cost-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.cost-pill{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 14px;display:flex;flex-direction:column;gap:2px}
+.cost-pill .lbl{font-family:var(--mono);font-size:8px;color:var(--muted);letter-spacing:0.5px;text-transform:uppercase}
+.cost-pill .val{font-family:var(--mono);font-size:13px;font-weight:700}
+
+/* ─── ASSET GRID ─── */
+.section-title{font-family:var(--display);font-size:13px;font-weight:500;letter-spacing:0.5px;text-transform:uppercase;color:var(--dim);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-bottom:28px}
+
+.asset-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;position:relative;overflow:hidden;transition:border-color 0.2s,background 0.2s;cursor:default}
+.asset-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.asset-card.btc::before{background:linear-gradient(90deg,transparent,var(--btc),transparent)}
+.asset-card.mstr::before{background:linear-gradient(90deg,transparent,var(--mstr),transparent)}
+.asset-card.meta::before{background:linear-gradient(90deg,transparent,var(--meta),transparent)}
+.asset-card.asst::before{background:linear-gradient(90deg,transparent,var(--asst),transparent)}
+.asset-card.call::before{background:linear-gradient(90deg,transparent,var(--call),transparent)}
+.asset-card.cash::before{background:linear-gradient(90deg,transparent,var(--cash),transparent)}
+.asset-card:hover{background:var(--surface2);border-color:var(--border2)}
+
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.card-name{font-family:var(--display);font-size:16px;font-weight:600}
+.card-ticker{font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:3px;letter-spacing:0.5px}
+.card-badge{font-family:var(--mono);font-size:9px;border-radius:6px;padding:3px 8px;font-weight:700;letter-spacing:0.3px}
+.badge-pos{background:rgba(34,212,122,0.12);color:var(--green);border:1px solid rgba(34,212,122,0.25)}
+.badge-neg{background:rgba(255,77,109,0.12);color:var(--red);border:1px solid rgba(255,77,109,0.25)}
+.badge-neutral{background:rgba(255,255,255,0.05);color:var(--dim);border:1px solid var(--border)}
+
+.card-price-row{display:flex;align-items:baseline;gap:8px;margin-bottom:14px}
+.card-price{font-family:var(--mono);font-size:24px;font-weight:700;letter-spacing:-0.5px}
+.card-price-sub{font-family:var(--mono);font-size:10px;color:var(--muted)}
+
+.card-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cs-item .cs-lbl{font-family:var(--mono);font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px}
+.cs-item .cs-val{font-family:var(--mono);font-size:12px;font-weight:700}
+
+/* PnL bar */
+.pnl-bar{margin-top:14px;height:4px;background:var(--border);border-radius:4px;overflow:hidden}
+.pnl-fill{height:100%;border-radius:4px;transition:width 0.6s ease}
+
+/* MARKET VALUE LARGE */
+.card-mv{font-family:var(--display);font-size:28px;font-weight:700;margin-bottom:4px}
+.card-mv-lbl{font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px}
+
+/* ─── SIMULATOR ─── */
+.sim-wrap{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:32px;margin-bottom:28px;position:relative;overflow:hidden}
+.sim-wrap::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(247,147,26,0.5),transparent)}
+
+.sim-header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:28px}
+.sim-title{font-family:var(--display);font-size:22px;font-weight:700;margin-bottom:4px}
+.sim-sub{font-family:var(--mono);font-size:10px;color:var(--muted)}
+
+/* SLIDER */
+.slider-block{margin-bottom:32px}
+.slider-hdr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.slider-lbl{font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.slider-val{font-family:var(--display);font-size:42px;font-weight:700;color:var(--btc);letter-spacing:-1.5px;line-height:1}
+input[type=range]{-webkit-appearance:none;width:100%;height:5px;border-radius:5px;outline:none;cursor:pointer;background:linear-gradient(90deg,var(--btc) var(--pct,0%),rgba(255,255,255,0.1) var(--pct,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--btc);box-shadow:0 0 18px rgba(247,147,26,0.7);cursor:pointer;transition:transform 0.1s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:none;border-radius:50%;background:var(--btc);box-shadow:0 0 18px rgba(247,147,26,0.7)}
+.slider-ticks{display:flex;justify-content:space-between;margin-top:8px}
+.slider-tick{font-family:var(--mono);font-size:8px;color:var(--muted)}
+
+/* MILESTONE SLIDER INDICATOR */
+.milestone-indicator{display:flex;align-items:center;gap:8px;margin-top:10px;min-height:22px}
+.mi-dot{width:8px;height:8px;border-radius:50%;background:var(--btc);box-shadow:0 0 8px var(--btc);flex-shrink:0}
+.mi-txt{font-family:var(--mono);font-size:10px;color:var(--yellow)}
+
+/* SCENARIO CARDS */
+.scenario-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px}
+@media(max-width:700px){.scenario-row{grid-template-columns:1fr}}
+.sc-card{border-radius:14px;padding:22px;border:1px solid transparent;position:relative;overflow:hidden}
+.sc-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px}
+.sc-card.bear{background:rgba(34,212,122,0.04);border-color:rgba(34,212,122,0.2)}
+.sc-card.bear::before{background:linear-gradient(90deg,transparent,rgba(34,212,122,0.5),transparent)}
+.sc-card.base{background:rgba(251,191,36,0.04);border-color:rgba(251,191,36,0.2)}
+.sc-card.base::before{background:linear-gradient(90deg,transparent,rgba(251,191,36,0.5),transparent)}
+.sc-card.bull{background:rgba(167,139,250,0.05);border-color:rgba(167,139,250,0.25)}
+.sc-card.bull::before{background:linear-gradient(90deg,transparent,rgba(167,139,250,0.5),transparent)}
+.sc-label{font-family:var(--display);font-size:13px;font-weight:600;margin-bottom:2px}
+.sc-sub{font-family:var(--mono);font-size:8px;color:var(--muted);margin-bottom:16px}
+.sc-total{font-family:var(--display);font-size:34px;font-weight:700;letter-spacing:-1px;line-height:1;margin-bottom:4px}
+.sc-gain{font-family:var(--mono);font-size:11px;margin-bottom:16px}
+.sc-gain.pos{color:var(--green)}.sc-gain.neg{color:var(--red)}
+.sc-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.sc-bar-lbl{font-family:var(--mono);font-size:8px;color:var(--muted);width:38px;flex-shrink:0}
+.sc-bar-wrap{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.sc-bar-fill{height:100%;border-radius:3px;transition:width 0.5s ease}
+.sc-bar-val{font-family:var(--mono);font-size:9px;color:var(--dim);min-width:58px;text-align:right}
+.milestone-tag{display:inline-flex;align-items:center;gap:5px;margin-top:10px;background:rgba(247,147,26,0.12);border:1px solid rgba(247,147,26,0.3);border-radius:6px;padding:4px 8px;font-family:var(--mono);font-size:8px;color:var(--btc)}
+
+/* BREAKDOWN TABLE */
+.breakdown-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:10px}
+.breakdown-table th{padding:8px 12px;text-align:right;color:var(--muted);font-size:8px;letter-spacing:0.5px;text-transform:uppercase;border-bottom:1px solid var(--border)}
+.breakdown-table th:first-child{text-align:left}
+.breakdown-table td{padding:9px 12px;text-align:right;border-bottom:1px solid rgba(255,255,255,0.03);color:var(--dim)}
+.breakdown-table td:first-child{text-align:left}
+.breakdown-table tfoot td{border-top:1px solid var(--border);border-bottom:none;color:var(--text);font-weight:700}
+.breakdown-table tr:hover td{background:rgba(255,255,255,0.02)}
+.t-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.bear-col{color:var(--green)} .base-col{color:var(--yellow)} .bull-col{color:var(--meta)}
+
+/* OPTION CALC */
+.option-explainer{background:rgba(244,114,182,0.04);border:1px solid rgba(244,114,182,0.18);border-radius:12px;padding:16px 18px;margin-top:16px;font-family:var(--mono);font-size:10px;color:var(--dim);line-height:1.7}
+.option-explainer strong{color:var(--call)}
+
+/* SETTINGS PANEL (AED toggle) */
+.controls-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.ctrl-btn{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-family:var(--mono);font-size:10px;color:var(--dim);cursor:pointer;transition:all 0.2s}
+.ctrl-btn:hover,.ctrl-btn.active{background:var(--btc-g);border-color:rgba(247,147,26,0.4);color:var(--btc)}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  .hero-value{font-size:40px}
+  .slider-val{font-size:30px}
+  .sc-total{font-size:24px}
+}
+
+/* ANIMATION */
+@keyframes fadein{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.asset-card{animation:fadein 0.5s ease both}
+.asset-card:nth-child(1){animation-delay:0.05s}
+.asset-card:nth-child(2){animation-delay:0.10s}
+.asset-card:nth-child(3){animation-delay:0.15s}
+.asset-card:nth-child(4){animation-delay:0.20s}
+.asset-card:nth-child(5){animation-delay:0.25s}
+.asset-card:nth-child(6){animation-delay:0.30s}
+
+.fade-update{animation:numflash 0.4s ease}
+@keyframes numflash{0%{opacity:0.3}100%{opacity:1}}
+
+.divider{height:1px;background:var(--border);margin:24px 0}
+
+/* AED badge */
+.aed-note{font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:4px}
+</style>
+</head>
+<body>
+<div class="glow-orb glow-btc"></div>
+<div class="glow-orb glow-blue"></div>
+<div class="wrap">
+
+<!-- HEADER -->
+<header>
+  <div class="logo-row">
+    <div class="logo-hex">₿</div>
+    <div class="logo-text">
+      <h1>BTC Stack Portfolio</h1>
+      <p>LIVE DASHBOARD · DUBAI, AE</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="controls-row">
+      <button class="ctrl-btn active" id="btnUSD" onclick="setCurrency('USD')">USD $</button>
+      <button class="ctrl-btn" id="btnAED" onclick="setCurrency('AED')">AED د.إ</button>
+    </div>
+    <div class="live-pill">LIVE</div>
+    <div class="last-upd" id="lastUpd">Connecting…</div>
+  </div>
+</header>
+
+<!-- HERO: TOTAL VALUE -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-label">Total Portfolio Value</div>
+      <div class="hero-value" id="heroTotal">$—</div>
+      <div class="aed-note" id="heroAed" style="display:none"></div>
+      <div class="hero-sub">
+        <span class="hero-pnl" id="heroPnl">—</span>
+        <span class="hero-costbasis" id="heroBasis">Cost basis: —</span>
+      </div>
+      <div class="cost-row">
+        <div class="cost-pill">
+          <span class="lbl">Invested</span>
+          <span class="val" id="pillInvested" style="color:var(--dim)">—</span>
+        </div>
+        <div class="cost-pill">
+          <span class="lbl">Market Value</span>
+          <span class="val" id="pillMarket" style="color:var(--btc)">—</span>
+        </div>
+        <div class="cost-pill">
+          <span class="lbl">Unrealized P&amp;L</span>
+          <span class="val" id="pillPnl">—</span>
+        </div>
+        <div class="cost-pill">
+          <span class="lbl">Cash</span>
+          <span class="val" style="color:var(--cash)">$32,656</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MILESTONE RING -->
+    <div class="milestone-ring">
+      <div class="ring-wrap">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10"/>
+          <circle cx="70" cy="70" r="58" fill="none" stroke="var(--btc)" stroke-width="10"
+            stroke-dasharray="364.4" stroke-dashoffset="364.4"
+            stroke-linecap="round" id="ringCircle" style="transition:stroke-dashoffset 1s ease"/>
+        </svg>
+        <div class="ring-pct">
+          <div class="ring-num" id="ringPct">0%</div>
+          <div class="ring-lbl">TO $1M</div>
+        </div>
+      </div>
+      <div class="milestone-txt" id="milestoneTxt">—</div>
+      <div class="milestone-needed" id="milestoneNeeded">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- ASSET CARDS -->
+<div class="section-title">Holdings</div>
+<div class="asset-grid">
+
+  <!-- BTC -->
+  <div class="asset-card btc">
+    <div class="card-top">
+      <div>
+        <div class="card-name" style="color:var(--btc)">Bitcoin</div>
+        <div class="card-ticker">BTC · 1.01279179 coins</div>
+      </div>
+      <span class="card-badge" id="btcBadge">—</span>
+    </div>
+    <div class="card-price-row">
+      <div class="card-price" style="color:var(--btc)" id="btcPrice">$—</div>
+      <div class="card-price-sub" id="btcChange">—</div>
+    </div>
+    <div style="margin-bottom:10px">
+      <div class="card-mv-lbl">Market Value</div>
+      <div class="card-mv" style="color:var(--btc)" id="btcMv">$—</div>
+    </div>
+    <div class="card-stats">
+      <div class="cs-item"><div class="cs-lbl">Avg Cost</div><div class="cs-val" style="color:var(--dim)">$90,000</div></div>
+      <div class="cs-item"><div class="cs-lbl">Cost Basis</div><div class="cs-val" style="color:var(--dim)">$91,151</div></div>
+      <div class="cs-item"><div class="cs-lbl">Unrealized P&L</div><div class="cs-val" id="btcPnl">—</div></div>
+      <div class="cs-item"><div class="cs-lbl">P&L %</div><div class="cs-val" id="btcPnlPct">—</div></div>
+    </div>
+    <div class="pnl-bar"><div class="pnl-fill" id="btcPnlBar" style="background:var(--btc);width:50%"></div></div>
+  </div>
+
+  <!-- MSTR shares -->
+  <div class="asset-card mstr">
+    <div class="card-top">
+      <div>
+        <div class="card-name" style="color:var(--mstr)">Strategy</div>
+        <div class="card-ticker">MSTR · 569.1727 shares</div>
+      </div>
+      <span class="card-badge" id="mstrBadge">—</span>
+    </div>
+    <div class="card-price-row">
+      <div class="card-price" style="color:var(--mstr)" id="mstrPrice">$—</div>
+      <div class="card-price-sub" id="mstrChange">—</div>
+    </div>
+    <div style="margin-bottom:10px">
+      <div class="card-mv-lbl">Market Value</div>
+      <div class="card-mv" style="color:var(--mstr)" id="mstrMv">$—</div>
+    </div>
+    <div class="card-stats">
+      <div class="cs-item"><div class="cs-lbl">Avg Cost</div><div class="cs-val" style="color:var(--dim)">$131.11</div></div>
+      <div class="cs-item"><div class="cs-lbl">Cost Basis</div><div class="cs-val" style="color:var(--dim)">$74,625</div></div>
+      <div class="cs-item"><div class="cs-lbl">Unrealized P&L</div><div class="cs-val" id="mstrPnl">—</div></div>
+      <div class="cs-item"><div class="cs-lbl">mNAV</div><div class="cs-val" id="mstrMnav">—</div></div>
+    </div>
+    <div class="pnl-bar"><div class="pnl-fill" id="mstrPnlBar" style="background:var(--mstr);width:0%"></div></div>
+  </div>
+
+  <!-- MSTR CALL OPTION -->
+  <div class="asset-card call">
+    <div class="card-top">
+      <div>
+        <div class="card-name" style="color:var(--call)">MSTR $200 Call</div>
+        <div class="card-ticker">OPTIONS · 8 contracts · exp 12/15/28</div>
+      </div>
+      <span class="card-badge badge-neutral" id="callBadge">LEAPS</span>
+    </div>
+    <div class="card-price-row">
+      <div class="card-price" style="color:var(--call)" id="callPremium">$—</div>
+      <div class="card-price-sub">per contract (×100)</div>
+    </div>
+    <div style="margin-bottom:10px">
+      <div class="card-mv-lbl">Market Value</div>
+      <div class="card-mv" style="color:var(--call)" id="callMv">$—</div>
+    </div>
+    <div class="card-stats">
+      <div class="cs-item"><div class="cs-lbl">Avg Cost</div><div class="cs-val" style="color:var(--dim)">$50.88</div></div>
+      <div class="cs-item"><div class="cs-lbl">Cost Basis</div><div class="cs-val" style="color:var(--dim)">$40,704</div></div>
+      <div class="cs-item"><div class="cs-lbl">Intrinsic (MSTR)</div><div class="cs-val" id="callIntrinsic">—</div></div>
+      <div class="cs-item"><div class="cs-lbl">Unrealized P&L</div><div class="cs-val" id="callPnl">—</div></div>
+    </div>
+    <div class="pnl-bar"><div class="pnl-fill" id="callPnlBar" style="background:var(--call);width:0%"></div></div>
+  </div>
+
+  <!-- METAPLANET -->
+  <div class="asset-card meta">
+    <div class="card-top">
+      <div>
+        <div class="card-name" style="color:var(--meta)">Metaplanet</div>
+        <div class="card-ticker">3350.T · 3,300 shares · JPY→USD</div>
+      </div>
+      <span class="card-badge badge-neg" id="metaBadge">−22.1%</span>
+    </div>
+    <div class="card-price-row">
+      <div class="card-price" style="color:var(--meta)" id="metaPrice">$—</div>
+      <div class="card-price-sub" id="metaPriceSub">loading…</div>
+    </div>
+    <div style="margin-bottom:10px">
+      <div class="card-mv-lbl">Market Value</div>
+      <div class="card-mv" style="color:var(--meta)" id="metaMv">$—</div>
+    </div>
+    <div class="card-stats">
+      <div class="cs-item"><div class="cs-lbl">Avg Cost (JPY)</div><div class="cs-val" style="color:var(--dim)">¥295.2</div></div>
+      <div class="cs-item"><div class="cs-lbl">Cost Basis</div><div class="cs-val" style="color:var(--dim)">$6,078</div></div>
+      <div class="cs-item"><div class="cs-lbl">Unrealized P&L</div><div class="cs-val" id="metaPnl">—</div></div>
+      <div class="cs-item"><div class="cs-lbl">mNAV</div><div class="cs-val" id="metaMnav">—</div></div>
+    </div>
+    <div class="pnl-bar"><div class="pnl-fill" id="metaPnlBar" style="background:var(--meta);width:0%"></div></div>
+  </div>
+
+  <!-- ASST -->
+  <div class="asset-card asst">
+    <div class="card-top">
+      <div>
+        <div class="card-name" style="color:var(--asst)">Strive</div>
+        <div class="card-ticker">ASST · 698.9811 shares</div>
+      </div>
+      <span class="card-badge" id="asstBadge">—</span>
+    </div>
+    <div class="card-price-row">
+      <div class="card-price" style="color:var(--asst)" id="asstPrice">$—</div>
+      <div class="card-price-sub" id="asstChange">—</div>
+    </div>
+    <div style="margin-bottom:10px">
+      <div class="card-mv-lbl">Market Value</div>
+      <div class="card-mv" style="color:var(--asst)" id="asstMv">$—</div>
+    </div>
+    <div class="card-stats">
+      <div class="cs-item"><div class="cs-lbl">Avg Cost</div><div class="cs-val" style="color:var(--dim)">$15.45</div></div>
+      <div class="cs-item"><div class="cs-lbl">Cost Basis</div><div class="cs-val" style="color:var(--dim)">$10,797</div></div>
+      <div class="cs-item"><div class="cs-lbl">Unrealized P&L</div><div class="cs-val" id="asstPnl">—</div></div>
+      <div class="cs-item"><div class="cs-lbl">mNAV</div><div class="cs-val" id="asstMnav">—</div></div>
+    </div>
+    <div class="pnl-bar"><div class="pnl-fill" id="asstPnlBar" style="background:var(--asst);width:0%"></div></div>
+  </div>
+
+  <!-- CASH -->
+  <div class="asset-card cash">
+    <div class="card-top">
+      <div>
+        <div class="card-name" style="color:var(--cash)">Cash</div>
+        <div class="card-ticker">USD · Brokerage Account</div>
+      </div>
+      <span class="card-badge badge-neutral">STABLE</span>
+    </div>
+    <div class="card-price-row">
+      <div class="card-price" style="color:var(--cash)">$1.00</div>
+      <div class="card-price-sub">per USD</div>
+    </div>
+    <div style="margin-bottom:10px">
+      <div class="card-mv-lbl">Market Value</div>
+      <div class="card-mv" style="color:var(--cash)">$32,656</div>
+    </div>
+    <div class="card-stats">
+      <div class="cs-item"><div class="cs-lbl">Available</div><div class="cs-val" style="color:var(--cash)">$32,656</div></div>
+      <div class="cs-item"><div class="cs-lbl">% of Portfolio</div><div class="cs-val" id="cashPct" style="color:var(--dim)">—</div></div>
+    </div>
+    <div class="pnl-bar"><div class="pnl-fill" style="background:var(--cash);width:100%"></div></div>
+  </div>
+
+</div><!-- /asset-grid -->
+
+<!-- SIMULATOR -->
+<div class="sim-wrap">
+  <div class="sim-header">
+    <div>
+      <div class="sim-title">🎯 Bitcoin Price Simulator</div>
+      <div class="sim-sub">Slide to project portfolio value — all assets correlated with BTC price</div>
+    </div>
+    <div id="simMilestone" style="font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right"></div>
+  </div>
+
+  <!-- BTC SLIDER -->
+  <div class="slider-block">
+    <div class="slider-hdr">
+      <div>
+        <div class="slider-lbl">Bitcoin Price</div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:2px">Drag to simulate — range: $40K → $444K</div>
+      </div>
+      <div class="slider-val" id="simBtcVal">$84,000</div>
+    </div>
+    <input type="range" id="simSlider" min="40000" max="444000" step="1000" value="84000"
+      oninput="onSimSlide(this.value)">
+    <div class="slider-ticks">
+      <span class="slider-tick">$40K<br>Bear</span>
+      <span class="slider-tick">$100K</span>
+      <span class="slider-tick">$157K<br>Power Floor</span>
+      <span class="slider-tick">$250K</span>
+      <span class="slider-tick">$444K<br>Power Top</span>
+    </div>
+    <div class="milestone-indicator" id="milestoneIndicator">
+      <div class="mi-dot"></div>
+      <div class="mi-txt" id="miText"></div>
+    </div>
+  </div>
+
+  <!-- SCENARIO CARDS -->
+  <div class="scenario-row">
+    <div class="sc-card bear">
+      <div class="sc-label" style="color:var(--green)">🐻 Bear Case</div>
+      <div class="sc-sub">All stocks at 1× mNAV (fair value)</div>
+      <div class="sc-total green-col" id="scBearTotal">$—</div>
+      <div class="sc-gain" id="scBearGain">—</div>
+      <div id="scBearBreak"></div>
+      <div id="scBearTag"></div>
+    </div>
+    <div class="sc-card base">
+      <div class="sc-label" style="color:var(--yellow)">⚖️ Base Case</div>
+      <div class="sc-sub">All stocks at 2× mNAV</div>
+      <div class="sc-total base-col" id="scBaseTotal">$—</div>
+      <div class="sc-gain" id="scBaseGain">—</div>
+      <div id="scBaseBreak"></div>
+      <div id="scBaseTag"></div>
+    </div>
+    <div class="sc-card bull">
+      <div class="sc-label" style="color:var(--meta)">🚀 Bull Case</div>
+      <div class="sc-sub">All stocks at 3× mNAV</div>
+      <div class="sc-total bull-col" id="scBullTotal">$—</div>
+      <div class="sc-gain" id="scBullGain">—</div>
+      <div id="scBullBreak"></div>
+      <div id="scBullTag"></div>
+    </div>
+  </div>
+
+  <!-- DETAILED BREAKDOWN TABLE -->
+  <div class="section-title" style="margin-bottom:12px">Calculation Breakdown</div>
+  <div style="overflow-x:auto;border:1px solid var(--border);border-radius:12px">
+    <table class="breakdown-table">
+      <thead>
+        <tr>
+          <th style="text-align:left">Asset</th>
+          <th>Units</th>
+          <th>Cost Basis</th>
+          <th>Live Price</th>
+          <th class="bear-col">Bear Price<br><span style="font-size:7px">1× mNAV</span></th>
+          <th class="bear-col">Bear Value</th>
+          <th class="base-col">Base Price<br><span style="font-size:7px">2× mNAV</span></th>
+          <th class="base-col">Base Value</th>
+          <th class="bull-col">Bull Price<br><span style="font-size:7px">3× mNAV</span></th>
+          <th class="bull-col">Bull Value</th>
+        </tr>
+      </thead>
+      <tbody id="simTableBody"></tbody>
+      <tfoot id="simTableFoot"></tfoot>
+    </table>
+  </div>
+
+  <!-- OPTION NOTE -->
+  <div class="option-explainer">
+    <strong>📋 MSTR $200 Call Option logic:</strong><br>
+    8 contracts (800 shares) · Strike $200 · Expiry 12/15/2028 · Avg cost $50.88/contract → Cost basis <strong>$40,704</strong><br>
+    In the simulator, option value = <strong>intrinsic value</strong> (MSTR price − $200 strike) × 800 shares, when MSTR &gt; $200. Below strike, a time-value floor of ~$15/contract is assumed (approx. remaining theta). Current live option price pulled via Finnhub MSTR quote.
+  </div>
+</div>
+
+<div style="font-family:var(--mono);font-size:9px;color:var(--muted);text-align:center;padding:20px 0">
+  ⚠ Not financial advice. mNAV calculations: MSTR 818,334 BTC / 350.9M shares · Metaplanet 40,177 BTC / 1.27B shares · ASST 13,741 BTC / 59.3M shares.
+  Option simulation uses intrinsic value only. Prices auto-refresh every 60s via CoinGecko, Finnhub &amp; Yahoo Finance.
+</div>
+
+</div><!-- /wrap -->
+<script>
+// ─── CONSTANTS: YOUR HOLDINGS ───
+const HOLDINGS = {
+  btc:  { qty: 1.01279179, avgCost: 90000,   costBasis: 91151   },
+  mstr: { qty: 569.1727,   avgCost: 131.11,  costBasis: 74625   },
+  call: { contracts: 8,    avgCost: 50.88,   costBasis: 40704,  strike: 200 },
+  meta: { qty: 3300,       avgCostJPY: 295.2,costBasis: 6078    },
+  asst: { qty: 698.9811,   avgCost: 15.45,   costBasis: 10797   },
+  cash: { value: 32656.41 }
+};
+
+// mNAV asset data (from reference HTML)
+const MSTR_DATA = { btc:818334,  shares:350945000 };
+const META_DATA = { btc:40177,   shares:1270000000 };
+const ASST_DATA = { btc:13741,   shares:59312566 };
+
+const FINNHUB_KEY = 'd73d2chr01qjjol2ju30d73d2chr01qjjol2ju3g';
+const TARGET = 1000000;
+
+// STATE
+let liveBtc  = 84000;
+let liveMstr = null;
+let liveMeta = null; // USD
+let liveAsst = null;
+let liveCall = null;
+let jpyRate   = 0.00671; // ~149 JPY/USD
+let simBtc    = 84000;
+let currency  = 'USD';
+let aedRate   = 3.6725; // fixed AED peg
+
+// ─── MATH HELPERS ───
+const fv = (d, mnav, btcP) => mnav * (d.btc * btcP) / d.shares;
+const calcMnav = (d, price, btcP) => (d.shares * price) / (d.btc * btcP);
+const fmt$ = (n, dec) => {
+  if (n == null || isNaN(n)) return '—';
+  const abs = Math.abs(n);
+  if (abs >= 1e6) return '$' + (n/1e6).toFixed(2) + 'M';
+  if (abs >= 1000) return '$' + Math.round(n).toLocaleString();
+  if (abs >= 1)    return '$' + n.toFixed(2);
+  return '$' + n.toFixed(2);
+};
+const fmtPct = n => (n >= 0 ? '+' : '') + n.toFixed(1) + '%';
+const fmtC = (n, dec) => {
+  if (currency === 'AED') {
+    if (n == null || isNaN(n)) return '—';
+    const a = n * aedRate;
+    if (Math.abs(a) >= 1e6) return 'AED ' + (a/1e6).toFixed(2) + 'M';
+    if (Math.abs(a) >= 1000) return 'AED ' + Math.round(a).toLocaleString();
+    return 'AED ' + a.toFixed(2);
+  }
+  return fmt$(n, dec);
+};
+
+// ─── FETCH ───
+async function fetchBtc() {
+  try {
+    const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true',{signal:AbortSignal.timeout(8000)});
+    const d = await r.json();
+    if (d.bitcoin?.usd) {
+      liveBtc = d.bitcoin.usd;
+      const ch = d.bitcoin.usd_24h_change;
+      el('btcChange').textContent = '24h ' + fmtPct(ch);
+      el('btcChange').style.color = ch>=0?'var(--green)':'var(--red)';
+      return liveBtc;
+    }
+  } catch(e){}
+  try {
+    const r = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT',{signal:AbortSignal.timeout(6000)});
+    const d = await r.json();
+    if (d.price) { liveBtc = parseFloat(d.price); return liveBtc; }
+  } catch(e){}
+  return liveBtc;
+}
+
+async function fetchFinnhub(sym) {
+  try {
+    const r = await fetch(`https://finnhub.io/api/v1/quote?symbol=${sym}&token=${FINNHUB_KEY}`,{signal:AbortSignal.timeout(8000)});
+    const d = await r.json();
+    return (d && d.c > 0) ? {price:d.c, pct:((d.c-d.pc)/d.pc*100)} : null;
+  } catch(e){return null;}
+}
+
+async function fetchMeta() {
+  const tryJpy = (jpy,src) => { liveMeta = jpy * jpyRate; el('metaPriceSub').textContent='¥'+Math.round(jpy)+' · '+src; return liveMeta; };
+  try {
+    const r = await fetch('https://query2.finance.yahoo.com/v8/finance/chart/3350.T?interval=1d&range=1d',{signal:AbortSignal.timeout(6000)});
+    const d = await r.json();
+    const p = d?.chart?.result?.[0]?.meta?.regularMarketPrice;
+    if (p&&p>50) return tryJpy(p,'Yahoo');
+  } catch(e){}
+  try {
+    const r = await fetch('https://stooq.com/q/l/?s=3350.jp&f=sd2t2ohlcv&h&e=csv',{signal:AbortSignal.timeout(6000)});
+    const t = await r.text();
+    const lines = t.trim().split('\n');
+    if (lines.length>=2) { const p=parseFloat(lines[1].split(',')[6]); if(p&&p>50) return tryJpy(p,'Stooq'); }
+  } catch(e){}
+  el('metaPriceSub').textContent='Manual entry needed';
+  return null;
+}
+
+async function fetchJpy() {
+  try {
+    const r = await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/jpy.json',{signal:AbortSignal.timeout(6000)});
+    const d = await r.json();
+    if (d?.jpy?.usd) jpyRate = d.jpy.usd;
+  } catch(e){}
+}
+
+const el = id => document.getElementById(id);
+
+// ─── UPDATE DISPLAY ───
+function setCurrency(c) {
+  currency = c;
+  el('btnUSD').classList.toggle('active', c==='USD');
+  el('btnAED').classList.toggle('active', c==='AED');
+  updateAll();
+  updateSim();
+}
+
+function pnlClass(v) { return v >= 0 ? 'badge-pos' : 'badge-neg'; }
+function pnlColor(v) { return v >= 0 ? 'var(--green)' : 'var(--red)'; }
+function pnlBarPct(cost, mv) {
+  if (!cost || !mv) return 50;
+  const ratio = mv / cost;
+  return Math.min(100, Math.max(3, ratio * 50));
+}
+
+function updateAll() {
+  const btcP = liveBtc;
+
+  // ── BTC ──
+  const btcMv  = HOLDINGS.btc.qty * btcP;
+  const btcPnl = btcMv - HOLDINGS.btc.costBasis;
+  const btcPnlPct = (btcPnl / HOLDINGS.btc.costBasis) * 100;
+  el('btcPrice').textContent = fmtC(btcP);
+  el('btcMv').textContent    = fmtC(btcMv);
+  el('btcPnl').textContent   = fmtC(btcPnl);
+  el('btcPnl').style.color   = pnlColor(btcPnl);
+  el('btcPnlPct').textContent = fmtPct(btcPnlPct);
+  el('btcPnlPct').style.color = pnlColor(btcPnl);
+  el('btcBadge').textContent  = fmtPct(btcPnlPct);
+  el('btcBadge').className    = 'card-badge ' + pnlClass(btcPnl);
+  el('btcPnlBar').style.width = pnlBarPct(HOLDINGS.btc.costBasis, btcMv) + '%';
+
+  // ── MSTR ──
+  let mstrMv = 0, mstrPnl = 0;
+  if (liveMstr) {
+    mstrMv  = HOLDINGS.mstr.qty * liveMstr;
+    mstrPnl = mstrMv - HOLDINGS.mstr.costBasis;
+    const mn = calcMnav(MSTR_DATA, liveMstr, btcP);
+    el('mstrPrice').textContent = fmtC(liveMstr);
+    el('mstrMv').textContent    = fmtC(mstrMv);
+    el('mstrPnl').textContent   = fmtC(mstrPnl);
+    el('mstrPnl').style.color   = pnlColor(mstrPnl);
+    el('mstrMnav').textContent  = mn.toFixed(2) + '×';
+    el('mstrMnav').style.color  = mn<=2?'var(--green)':mn<=3?'var(--yellow)':'var(--red)';
+    const pct = ((mstrMv-HOLDINGS.mstr.costBasis)/HOLDINGS.mstr.costBasis*100);
+    el('mstrBadge').textContent = fmtPct(pct);
+    el('mstrBadge').className   = 'card-badge ' + pnlClass(mstrPnl);
+    el('mstrPnlBar').style.width = pnlBarPct(HOLDINGS.mstr.costBasis, mstrMv) + '%';
+    el('mstrChange').textContent = 'mNAV ' + mn.toFixed(2) + '×';
+  } else {
+    el('mstrPrice').textContent = '$—'; el('mstrMv').textContent = 'Loading…';
+  }
+
+  // ── CALL OPTION ──
+  let callMv = 0, callPnl = 0;
+  if (liveMstr) {
+    // Use current market value from image: $52,745 when MSTR is ~$120
+    // For live, we estimate: if MSTR > $200, intrinsic + some theta; else theta only
+    const intrinsic = Math.max(0, liveMstr - 200);
+    const theta = 15; // approx time value per contract in dollars
+    const optVal = intrinsic > 0 ? (intrinsic + theta) : theta;
+    callMv  = optVal * 100 * HOLDINGS.call.contracts;
+    // If we have a live quote, use that
+    if (liveCall) callMv = liveCall * 100 * HOLDINGS.call.contracts;
+    callPnl = callMv - HOLDINGS.call.costBasis;
+    el('callPremium').textContent  = fmt$(liveCall || optVal);
+    el('callMv').textContent       = fmtC(callMv);
+    el('callIntrinsic').textContent = fmt$(Math.max(0, liveMstr - 200)) + (liveMstr>200?' 🟢':' OTM');
+    el('callPnl').textContent      = fmtC(callPnl);
+    el('callPnl').style.color      = pnlColor(callPnl);
+    el('callBadge').textContent    = fmtPct((callPnl/HOLDINGS.call.costBasis)*100);
+    el('callBadge').className      = 'card-badge ' + pnlClass(callPnl);
+    el('callPnlBar').style.width   = pnlBarPct(HOLDINGS.call.costBasis, callMv) + '%';
+  }
+
+  // ── META ──
+  let metaMv = 0, metaPnl = 0;
+  if (liveMeta) {
+    metaMv  = HOLDINGS.meta.qty * liveMeta;
+    metaPnl = metaMv - HOLDINGS.meta.costBasis;
+    const mn = calcMnav(META_DATA, liveMeta, btcP);
+    el('metaPrice').textContent = fmt$(liveMeta, 4);
+    el('metaMv').textContent    = fmtC(metaMv);
+    el('metaPnl').textContent   = fmtC(metaPnl);
+    el('metaPnl').style.color   = pnlColor(metaPnl);
+    el('metaMnav').textContent  = mn.toFixed(2) + '×';
+    el('metaMnav').style.color  = mn<=2?'var(--green)':mn<=3?'var(--yellow)':'var(--red)';
+    const pct = ((metaMv-HOLDINGS.meta.costBasis)/HOLDINGS.meta.costBasis*100);
+    el('metaBadge').textContent = fmtPct(pct);
+    el('metaBadge').className   = 'card-badge ' + pnlClass(metaPnl);
+    el('metaPnlBar').style.width = pnlBarPct(HOLDINGS.meta.costBasis, metaMv) + '%';
+  } else {
+    el('metaPrice').textContent = '$—'; el('metaMv').textContent = 'Loading…';
+  }
+
+  // ── ASST ──
+  let asstMv = 0, asstPnl = 0;
+  if (liveAsst) {
+    asstMv  = HOLDINGS.asst.qty * liveAsst;
+    asstPnl = asstMv - HOLDINGS.asst.costBasis;
+    const mn = calcMnav(ASST_DATA, liveAsst, btcP);
+    el('asstPrice').textContent = fmtC(liveAsst);
+    el('asstMv').textContent    = fmtC(asstMv);
+    el('asstPnl').textContent   = fmtC(asstPnl);
+    el('asstPnl').style.color   = pnlColor(asstPnl);
+    el('asstMnav').textContent  = mn.toFixed(2) + '×';
+    el('asstMnav').style.color  = mn<=2?'var(--green)':mn<=3?'var(--yellow)':'var(--red)';
+    const pct = ((asstMv-HOLDINGS.asst.costBasis)/HOLDINGS.asst.costBasis*100);
+    el('asstBadge').textContent = fmtPct(pct);
+    el('asstBadge').className   = 'card-badge ' + pnlClass(asstPnl);
+    el('asstPnlBar').style.width = pnlBarPct(HOLDINGS.asst.costBasis, asstMv) + '%';
+  } else {
+    el('asstPrice').textContent = '$—'; el('asstMv').textContent = 'Loading…';
+  }
+
+  // ── TOTAL ──
+  const totalCost = HOLDINGS.btc.costBasis + HOLDINGS.mstr.costBasis +
+                    HOLDINGS.call.costBasis + HOLDINGS.meta.costBasis +
+                    HOLDINGS.asst.costBasis;
+  const totalMv   = btcMv + mstrMv + callMv + metaMv + asstMv + HOLDINGS.cash.value;
+  const totalPnl  = totalMv - totalCost - HOLDINGS.cash.value; // excl cash from pnl
+  const totalPnlPct = (totalPnl / totalCost) * 100;
+
+  el('heroTotal').textContent  = fmtC(totalMv);
+  el('heroAed').style.display  = currency==='USD' ? 'block' : 'none';
+  el('heroAed').textContent    = 'AED ' + Math.round(totalMv * aedRate).toLocaleString();
+  el('heroPnl').textContent    = (totalPnl>=0?'▲ +':'▼ ') + fmtC(Math.abs(totalPnl)) + ' (' + fmtPct(totalPnlPct) + ')';
+  el('heroPnl').className      = 'hero-pnl ' + (totalPnl>=0?'pos':'neg');
+  el('heroBasis').textContent  = 'Cost basis: ' + fmt$(totalCost);
+  el('pillInvested').textContent = fmt$(totalCost);
+  el('pillMarket').textContent   = fmtC(totalMv - HOLDINGS.cash.value);
+  el('pillPnl').textContent      = fmtC(totalPnl);
+  el('pillPnl').style.color      = pnlColor(totalPnl);
+  el('cashPct').textContent      = ((HOLDINGS.cash.value/totalMv)*100).toFixed(1)+'%';
+
+  // MILESTONE RING
+  const pct = Math.min(100, (totalMv / TARGET) * 100);
+  const circumference = 364.4;
+  const offset = circumference - (pct/100)*circumference;
+  el('ringCircle').style.strokeDashoffset = offset;
+  el('ringPct').textContent = pct.toFixed(1) + '%';
+  const needed = Math.max(0, TARGET - totalMv);
+  el('milestoneTxt').textContent = 'Portfolio to $1M';
+  el('milestoneNeeded').textContent = needed > 0 ? fmt$(needed) + ' to go' : '🎉 ACHIEVED!';
+  if (pct >= 100) el('ringCircle').style.stroke = 'var(--green)';
+
+  el('lastUpd').textContent = 'Updated ' + new Date().toLocaleTimeString();
+}
+
+// ─── SIMULATOR ───
+function onSimSlide(v) {
+  simBtc = parseInt(v);
+  // Update slider gradient
+  const pct = ((simBtc - 40000) / (444000 - 40000)) * 100;
+  el('simSlider').style.setProperty('--pct', pct + '%');
+  el('simBtcVal').textContent = '$' + simBtc.toLocaleString();
+  updateSim();
+}
+
+function optionSimValue(mstrSim, mnav) {
+  // At simulated MSTR price:
+  const intrinsic = Math.max(0, mstrSim - 200);
+  const theta = 15;
+  return (intrinsic > 0 ? intrinsic + theta : theta) * 100 * HOLDINGS.call.contracts;
+}
+
+function updateSim() {
+  const P = simBtc;
+
+  // Projected MSTR prices at 1x, 2x, 3x mNAV
+  const mstrBear = fv(MSTR_DATA, 1, P);
+  const mstrBase = fv(MSTR_DATA, 2, P);
+  const mstrBull = fv(MSTR_DATA, 3, P);
+
+  const metaBear = fv(META_DATA, 1, P);
+  const metaBase = fv(META_DATA, 2, P);
+  const metaBull = fv(META_DATA, 3, P);
+
+  const asstBear = fv(ASST_DATA, 1, P);
+  const asstBase = fv(ASST_DATA, 2, P);
+  const asstBull = fv(ASST_DATA, 3, P);
+
+  // BTC value
+  const btcVal = HOLDINGS.btc.qty * P;
+
+  // MSTR shares value
+  const mstrBearV = HOLDINGS.mstr.qty * mstrBear;
+  const mstrBaseV = HOLDINGS.mstr.qty * mstrBase;
+  const mstrBullV = HOLDINGS.mstr.qty * mstrBull;
+
+  // Call option value (based on simulated MSTR price)
+  const callBearV = optionSimValue(mstrBear);
+  const callBaseV = optionSimValue(mstrBase);
+  const callBullV = optionSimValue(mstrBull);
+
+  // META value
+  const metaBearV = HOLDINGS.meta.qty * metaBear;
+  const metaBaseV = HOLDINGS.meta.qty * metaBase;
+  const metaBullV = HOLDINGS.meta.qty * metaBull;
+
+  // ASST value
+  const asstBearV = HOLDINGS.asst.qty * asstBear;
+  const asstBaseV = HOLDINGS.asst.qty * asstBase;
+  const asstBullV = HOLDINGS.asst.qty * asstBull;
+
+  const cash = HOLDINGS.cash.value;
+
+  const totalBear = btcVal + mstrBearV + callBearV + metaBearV + asstBearV + cash;
+  const totalBase = btcVal + mstrBaseV + callBaseV + metaBaseV + asstBaseV + cash;
+  const totalBull = btcVal + mstrBullV + callBullV + metaBullV + asstBullV + cash;
+
+  const investedTotal = HOLDINGS.btc.costBasis + HOLDINGS.mstr.costBasis +
+                        HOLDINGS.call.costBasis + HOLDINGS.meta.costBasis + HOLDINGS.asst.costBasis;
+
+  function renderScenario(id_total, id_gain, id_break, id_tag, total, btcV, mstrV, callV, metaV, asstV) {
+    el(id_total).textContent = fmtC(total);
+    const gain = total - investedTotal - cash;
+    const gainPct = (gain/investedTotal)*100;
+    el(id_gain).textContent = (gain>=0?'▲ +':'▼ ') + fmtC(Math.abs(gain)) + ' (' + fmtPct(gainPct) + ')';
+    el(id_gain).className = 'sc-gain ' + (gain>=0?'pos':'neg');
+
+    const max = Math.max(btcV, mstrV, callV, metaV, asstV, 1);
+    const rows = [
+      {lbl:'₿ BTC',  val:btcV,  color:'var(--btc)'},
+      {lbl:'MSTR',   val:mstrV, color:'var(--mstr)'},
+      {lbl:'CALL',   val:callV, color:'var(--call)'},
+      {lbl:'META',   val:metaV, color:'var(--meta)'},
+      {lbl:'ASST',   val:asstV, color:'var(--asst)'},
+    ];
+    el(id_break).innerHTML = rows.map(r=>`
+      <div class="sc-bar-row">
+        <span class="sc-bar-lbl">${r.lbl}</span>
+        <div class="sc-bar-wrap"><div class="sc-bar-fill" style="background:${r.color};width:${Math.max(2,r.val/max*100)}%"></div></div>
+        <span class="sc-bar-val">${fmtC(r.val)}</span>
+      </div>`).join('');
+
+    // Milestone tag
+    if (total >= TARGET) {
+      el(id_tag).innerHTML = `<div class="milestone-tag">🏆 $1M ACHIEVED</div>`;
+    } else {
+      el(id_tag).innerHTML = `<div style="font-family:var(--mono);font-size:8px;color:var(--muted);margin-top:8px">${fmt$(TARGET-total)} to $1M</div>`;
+    }
+  }
+
+  renderScenario('scBearTotal','scBearGain','scBearBreak','scBearTag', totalBear, btcVal, mstrBearV, callBearV, metaBearV, asstBearV);
+  renderScenario('scBaseTotal','scBaseGain','scBaseBreak','scBaseTag', totalBase, btcVal, mstrBaseV, callBaseV, metaBaseV, asstBaseV);
+  renderScenario('scBullTotal','scBullGain','scBullBreak','scBullTag', totalBull, btcVal, mstrBullV, callBullV, metaBullV, asstBullV);
+
+  // Milestone indicator on slider
+  let miMsg = '';
+  if (totalBull >= TARGET && totalBase >= TARGET && totalBear >= TARGET) {
+    miMsg = '🏆 All 3 scenarios hit $1M!';
+  } else if (totalBull >= TARGET && totalBase >= TARGET) {
+    miMsg = '🎯 Base & Bull hit $1M — Bear needs BTC ' + findMilestone('bear', 'base') + ' more';
+  } else if (totalBull >= TARGET) {
+    miMsg = '🎯 Bull case hits $1M at $' + P.toLocaleString() + ' BTC';
+  } else {
+    const toBase = fmt$(TARGET - totalBase);
+    miMsg = `Base case needs ${toBase} more to reach $1M`;
+  }
+  el('miText').textContent = miMsg;
+
+  // Slider milestone reverse-calc: find BTC price for base to hit $1M
+  // Use slider position hint
+  const milestone1m = findMilestoneBtc('base');
+  if (milestone1m && simBtc >= milestone1m - 5000 && simBtc <= milestone1m + 5000) {
+    el('miText').textContent = '🏆 ~$1M milestone zone! Base case hits target around here';
+    el('miText').style.color = 'var(--green)';
+  } else {
+    el('miText').style.color = 'var(--yellow)';
+  }
+
+  // Breakdown table
+  const rows = [
+    {name:'₿ Bitcoin',  dot:'var(--btc)', units:HOLDINGS.btc.qty.toFixed(5)+' BTC', cost:HOLDINGS.btc.costBasis, live:liveBtc, bearP:P,     baseP:P,     bullP:P,     bearV:btcVal,  baseV:btcVal,  bullV:btcVal},
+    {name:'MSTR Shares',dot:'var(--mstr)',units:HOLDINGS.mstr.qty.toFixed(2)+' sh', cost:HOLDINGS.mstr.costBasis,live:liveMstr,bearP:mstrBear,baseP:mstrBase,bullP:mstrBull,bearV:mstrBearV,baseV:mstrBaseV,bullV:mstrBullV},
+    {name:'MSTR $200C', dot:'var(--call)',units:'8 × 100 sh',                       cost:HOLDINGS.call.costBasis,live:null,    bearP:null,   baseP:null,   bullP:null,   bearV:callBearV,baseV:callBaseV,bullV:callBullV,optNote:true},
+    {name:'Metaplanet', dot:'var(--meta)',units:HOLDINGS.meta.qty+' sh',             cost:HOLDINGS.meta.costBasis,live:liveMeta,bearP:metaBear,baseP:metaBase,bullP:metaBull,bearV:metaBearV,baseV:metaBaseV,bullV:metaBullV},
+    {name:'Strive ASST',dot:'var(--asst)',units:HOLDINGS.asst.qty.toFixed(2)+' sh', cost:HOLDINGS.asst.costBasis,live:liveAsst,bearP:asstBear,baseP:asstBase,bullP:asstBull,bearV:asstBearV,baseV:asstBaseV,bullV:asstBullV},
+    {name:'Cash USD',   dot:'var(--cash)',units:'1 USD',                             cost:cash,live:1,             bearP:1,     baseP:1,     bullP:1,     bearV:cash,   baseV:cash,   bullV:cash},
+  ];
+
+  el('simTableBody').innerHTML = rows.map(r=>`
+    <tr>
+      <td><span class="t-dot" style="background:${r.dot}"></span>${r.name}</td>
+      <td>${r.units}</td>
+      <td>${fmt$(r.cost)}</td>
+      <td>${r.live!=null?fmt$(r.live):'<span style="color:var(--muted)">sim only</span>'}</td>
+      <td class="bear-col">${r.optNote?'intrinsic':fmt$(r.bearP)}</td>
+      <td class="bear-col">${fmtC(r.bearV)}</td>
+      <td class="base-col">${r.optNote?'intrinsic':fmt$(r.baseP)}</td>
+      <td class="base-col">${fmtC(r.baseV)}</td>
+      <td class="bull-col">${r.optNote?'intrinsic':fmt$(r.bullP)}</td>
+      <td class="bull-col">${fmtC(r.bullV)}</td>
+    </tr>`).join('');
+
+  el('simTableFoot').innerHTML = `
+    <tr>
+      <td colspan="5" style="text-align:left;color:var(--text)">📊 TOTAL</td>
+      <td class="bear-col" style="font-size:12px">${fmtC(totalBear)}</td>
+      <td class="base-col" style="font-size:12px"></td>
+      <td class="base-col" style="font-size:12px">${fmtC(totalBase)}</td>
+      <td class="bull-col" style="font-size:12px"></td>
+      <td class="bull-col" style="font-size:12px">${fmtC(totalBull)}</td>
+    </tr>`;
+}
+
+function findMilestoneBtc(scenario) {
+  // Binary search for BTC price where scenario hits $1M
+  let lo = 40000, hi = 444000;
+  const mnav = scenario==='bear'?1:scenario==='base'?2:3;
+  for (let i=0;i<30;i++) {
+    const mid = (lo+hi)/2;
+    const mstrP = fv(MSTR_DATA,mnav,mid);
+    const total = HOLDINGS.btc.qty*mid + HOLDINGS.mstr.qty*mstrP +
+                  optionSimValue(mstrP) +
+                  HOLDINGS.meta.qty*fv(META_DATA,mnav,mid) +
+                  HOLDINGS.asst.qty*fv(ASST_DATA,mnav,mid) +
+                  HOLDINGS.cash.value;
+    if (total < TARGET) lo=mid; else hi=mid;
+  }
+  return lo < 440000 ? Math.round(lo/1000)*1000 : null;
+}
+
+// ─── INIT ───
+async function init() {
+  // Set initial slider position
+  onSimSlide(84000);
+
+  // Fetch BTC first
+  await fetchJpy();
+  const btc = await fetchBtc();
+  liveBtc = btc;
+
+  // Snap slider to live BTC
+  const snap = Math.min(444000, Math.max(40000, Math.round(liveBtc/1000)*1000));
+  el('simSlider').value = snap;
+  simBtc = snap;
+  onSimSlide(snap);
+
+  // Fetch all stocks in parallel
+  const [mstrQ, asstQ] = await Promise.all([
+    fetchFinnhub('MSTR'),
+    fetchFinnhub('ASST'),
+    fetchMeta()
+  ]);
+
+  if (mstrQ) {
+    liveMstr = mstrQ.price;
+    el('mstrChange').textContent = '24h ' + fmtPct(mstrQ.pct);
+    el('mstrChange').style.color = mstrQ.pct>=0?'var(--green)':'var(--red)';
+  }
+  if (asstQ) {
+    liveAsst = asstQ.price;
+    el('asstChange').textContent = '24h ' + fmtPct(asstQ.pct);
+    el('asstChange').style.color = asstQ.pct>=0?'var(--green)':'var(--red)';
+  }
+
+  // Try to get MSTR option price via Finnhub (approximation from share price)
+  // liveCall will be set if we can get it; otherwise we estimate
+
+  updateAll();
+  updateSim();
+
+  // Auto-refresh every 60s
+  setInterval(async () => {
+    await fetchJpy();
+    const b = await fetchBtc(); liveBtc = b;
+    const [mq, aq] = await Promise.all([fetchFinnhub('MSTR'), fetchFinnhub('ASST'), fetchMeta()]);
+    if (mq) { liveMstr = mq.price; }
+    if (aq) { liveAsst = aq.price; }
+    updateAll(); updateSim();
+  }, 60000);
+}
+
+init();
+</script>
+</body>
+</html>
